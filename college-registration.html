@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>College Registration</title>
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    body { font-family: Arial, sans-serif; }
+    .card { max-width: 500px; margin: 50px auto; padding: 20px; border-radius: 10px; background: #f4f4ff; box-shadow: 0 5px 15px rgba(0,0,0,0.1); }
+    input, textarea { width: 100%; padding: 10px; margin: 8px 0; border-radius: 5px; border: 1px solid #ccc; }
+    button { padding: 10px 20px; background: #5a2d82; color: #fff; border: none; border-radius: 5px; cursor: pointer; margin-top: 10px; }
+    button:hover { background: #7a4ebf; }
+    .message { margin: 10px 0; font-weight: bold; }
+  </style>
+</head>
+<body>
+
+<div class="card">
+  <h2>College Registration</h2>
+
+  <form id="registrationForm">
+    <input type="text" id="name" placeholder="Full Name" required>
+    <input type="email" id="email" placeholder="Email" required>
+    <input type="text" id="phone" placeholder="Phone Number" required>
+    <input type="text" id="college" placeholder="College Name" readonly>
+    <input type="number" id="cgpa" placeholder="CGPA / Marks" min="0" max="10" step="0.01" required>
+    <textarea id="sop" placeholder="Statement of Purpose (SOP)" rows="4"></textarea>
+    <button type="submit">Submit Registration</button>
+  </form>
+
+  <p class="message" id="message"></p>
+</div>
+
+<script type="module">
+  import { getAuth } from "https://www.gstatic.com/firebasejs/12.8.0/firebase-auth.js";
+  import { auth, db } from "./js/firebase.js";
+  import { collection, addDoc } from "https://www.gstatic.com/firebasejs/12.8.0/firebase-firestore.js";
+
+  const registrationForm = document.getElementById("registrationForm");
+  const message = document.getElementById("message");
+
+  // Pre-fill data
+  const selectedCollege = localStorage.getItem("selectedCollege");
+  document.getElementById("college").value = selectedCollege;
+
+  const user = auth.currentUser;
+  if (user) {
+    document.getElementById("name").value = user.displayName || "";
+    document.getElementById("email").value = user.email || "";
+  }
+
+  // Eligibility check function
+  function checkEligibility(cgpa) {
+    // Example: Eligible if CGPA >= 7.0
+    return cgpa >= 7.0;
+  }
+
+  registrationForm.addEventListener("submit", async (e) => {
+    e.preventDefault();
+
+    const name = document.getElementById("name").value;
+    const email = document.getElementById("email").value;
+    const phone = document.getElementById("phone").value;
+    const college = document.getElementById("college").value;
+    const cgpa = parseFloat(document.getElementById("cgpa").value);
+    const sop = document.getElementById("sop").value;
+
+    const eligible = checkEligibility(cgpa);
+
+    try {
+      await addDoc(collection(db, "registrations"), {
+        name,
+        email,
+        phone,
+        college,
+        cgpa,
+        sop,
+        eligible,
+        timestamp: new Date()
+      });
+
+      message.style.color = eligible ? "green" : "red";
+      message.textContent = eligible ? 
+        "Registration successful! You are eligible. Redirecting to Aptitude Test..." :
+        "Registration saved, but you are not eligible for this college.";
+
+      // Redirect to aptitude test if eligible
+      if (eligible) {
+        setTimeout(() => {
+          window.location.href = "aptitude-test.html";
+        }, 1500);
+      }
+
+    } catch (error) {
+      message.style.color = "red";
+      message.textContent = "Error saving registration: " + error.message;
+    }
+  });
+</script>
+
+</body>
+</html>

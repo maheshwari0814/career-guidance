@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Admin Dashboard</title>
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    body { font-family: Arial, sans-serif; }
+    .card { max-width: 600px; margin: 30px auto; padding: 20px; border-radius: 10px; background: #f4f4ff; box-shadow: 0 5px 15px rgba(0,0,0,0.1); }
+    input { width: 100%; padding: 10px; margin: 8px 0; border-radius: 5px; border: 1px solid #ccc; }
+    button { padding: 10px 20px; background: #5a2d82; color: #fff; border: none; border-radius: 5px; cursor: pointer; margin-top: 5px; }
+    button:hover { background: #7a4ebf; }
+    .college { background: #fff; padding: 10px; border-radius: 8px; margin: 8px 0; }
+  </style>
+</head>
+<body>
+
+<div class="card">
+  <h2>Admin Dashboard</h2>
+
+  <!-- Admin login -->
+  <div id="loginDiv">
+    <input type="email" id="adminEmail" placeholder="Admin Email">
+    <input type="password" id="adminPassword" placeholder="Password">
+    <button id="adminLogin">Login</button>
+    <p id="loginMessage"></p>
+  </div>
+
+  <!-- Admin panel -->
+  <div id="adminPanel" style="display:none;">
+    <h3>Add New College</h3>
+    <input type="text" id="collegeName" placeholder="College Name">
+    <input type="text" id="collegeLocation" placeholder="Location (India/Abroad)">
+    <input type="text" id="collegeFees" placeholder="Fees">
+    <input type="text" id="collegeRanking" placeholder="Ranking">
+    <input type="text" id="collegeEligibility" placeholder="Eligibility">
+    <button id="addCollegeBtn">Add College</button>
+    <h3>Existing Colleges</h3>
+    <div id="collegeList"></div>
+    <button id="logoutBtn">Logout</button>
+  </div>
+</div>
+
+<script type="module">
+  import { getAuth, signInWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/12.8.0/firebase-auth.js";
+  import { auth, db } from "./js/firebase.js";
+  import { collection, addDoc, getDocs, deleteDoc, doc } from "https://www.gstatic.com/firebasejs/12.8.0/firebase-firestore.js";
+
+  const loginDiv = document.getElementById("loginDiv");
+  const adminPanel = document.getElementById("adminPanel");
+  const loginMessage = document.getElementById("loginMessage");
+
+  const adminLogin = document.getElementById("adminLogin");
+  const logoutBtn = document.getElementById("logoutBtn");
+  const addCollegeBtn = document.getElementById("addCollegeBtn");
+  const collegeListDiv = document.getElementById("collegeList");
+
+  // Admin login
+  adminLogin.addEventListener("click", async () => {
+    const email = document.getElementById("adminEmail").value;
+    const password = document.getElementById("adminPassword").value;
+
+    try {
+      await signInWithEmailAndPassword(auth, email, password);
+
+      // Optional: check if this user is admin (e.g., match email)
+      if(email !== "admin@example.com") {
+        loginMessage.textContent = "Not an admin!";
+        return;
+      }
+
+      loginDiv.style.display = "none";
+      adminPanel.style.display = "block";
+      loadColleges();
+
+    } catch (error) {
+      loginMessage.textContent = error.message;
+    }
+  });
+
+  // Logout
+  logoutBtn.addEventListener("click", async () => {
+    await signOut(auth);
+    adminPanel.style.display = "none";
+    loginDiv.style.display = "block";
+  });
+
+  // Add college
+  addCollegeBtn.addEventListener("click", async () => {
+    const name = document.getElementById("collegeName").value;
+    const location = document.getElementById("collegeLocation").value;
+    const fees = document.getElementById("collegeFees").value;
+    const ranking = document.getElementById("collegeRanking").value;
+    const eligibility = document.getElementById("collegeEligibility").value;
+
+    if(!name || !location) return alert("Name & location required");
+
+    try {
+      await addDoc(collection(db, "colleges"), { name, location, fees, ranking, eligibility });
+      alert("College added!");
+      loadColleges();
+    } catch(e) {
+      alert("Error: "+e.message);
+    }
+  });
+
+  // Load colleges
+  async function loadColleges() {
+    collegeListDiv.innerHTML = "";
+    const snapshot = await getDocs(collection(db, "colleges"));
+    snapshot.forEach(docSnap => {
+      const data = docSnap.data();
+      const div = document.createElement("div");
+      div.className = "college";
+      div.innerHTML = `
+        <b>${data.name}</b> (${data.location}) - Fees: ${data.fees} - Ranking: ${data.ranking}
+        <button data-id="${docSnap.id}">Delete</button>
+      `;
+      collegeListDiv.appendChild(div);
+      div.querySelector("button").addEventListener("click", async () => {
+        await deleteDoc(doc(db, "colleges", docSnap.id));
+        loadColleges();
+      });
+    });
+  }
+</script>
+
+</body>
+</html>

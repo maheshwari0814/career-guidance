@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>College List</title>
+  <link rel="stylesheet" href="css/style.css">
+
+  <style>
+    .college {
+      background: #f4f4ff;
+      padding: 1rem;
+      border-radius: 12px;
+      margin-bottom: 15px;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    .college:hover {
+      transform: scale(1.02);
+      box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+    }
+
+    .college h3 {
+      color: #5a2d82;
+    }
+
+    .btn-group {
+      display: flex;
+      gap: 20px;
+      margin: 20px 0;
+    }
+
+    .top-actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 15px;
+    }
+  </style>
+</head>
+<body>
+
+<div class="card">
+  <h2>Available Colleges</h2>
+
+  <div class="top-actions">
+    <div id="selectedLocationText"></div>
+    <button id="changeLocationBtn">Change Location</button>
+  </div>
+
+  <div id="locationBox"></div>
+  <div id="collegeList"></div>
+</div>
+
+<script type="module">
+  import { collection, getDocs, query, where } from
+    "https://www.gstatic.com/firebasejs/12.8.0/firebase-firestore.js";
+
+  import { db } from "./js/firebase.js";
+
+  const locationBox = document.getElementById("locationBox");
+  const collegeList = document.getElementById("collegeList");
+  const selectedLocationText = document.getElementById("selectedLocationText");
+  const changeLocationBtn = document.getElementById("changeLocationBtn");
+
+  let selectedLocation = localStorage.getItem("selectedLocation");
+
+  // Initial load
+  if (!selectedLocation) {
+    showLocationButtons();
+    changeLocationBtn.style.display = "none";
+  } else {
+    selectedLocationText.innerHTML = `<b>Location:</b> ${selectedLocation}`;
+    loadColleges(selectedLocation);
+  }
+
+  // Change location
+  changeLocationBtn.addEventListener("click", () => {
+    localStorage.removeItem("selectedLocation");
+    localStorage.removeItem("selectedCollege");
+    location.reload();
+  });
+
+  // Show INDIA / ABROAD buttons
+  function showLocationButtons() {
+    locationBox.innerHTML = `
+      <p><b>Select Study Location</b></p>
+      <div class="btn-group">
+        <button id="indiaBtn">🇮🇳 INDIA</button>
+        <button id="abroadBtn">🌍 ABROAD</button>
+      </div>
+    `;
+
+    document.getElementById("indiaBtn")
+      .addEventListener("click", () => selectLocation("India"));
+
+    document.getElementById("abroadBtn")
+      .addEventListener("click", () => selectLocation("Abroad"));
+  }
+
+  // Save selected location
+  function selectLocation(location) {
+    localStorage.setItem("selectedLocation", location);
+    location.reload();
+  }
+
+  // Load colleges
+  async function loadColleges(location) {
+    collegeList.innerHTML = "<p>Loading colleges...</p>";
+
+    const q = query(
+      collection(db, "colleges"),
+      where("location", "==", location)
+    );
+
+    const snapshot = await getDocs(q);
+
+    if (snapshot.empty) {
+      collegeList.innerHTML = "<p>No colleges found.</p>";
+      return;
+    }
+
+    collegeList.innerHTML = "";
+
+    snapshot.forEach(doc => {
+      const data = doc.data();
+
+      collegeList.innerHTML += `
+        <div class="college" data-name="${data.name}">
+          <h3>${data.name}</h3>
+          <p><b>Location:</b> ${data.location}</p>
+          <p><b>Fees:</b> ${data.fees}</p>
+          <p><b>Ranking:</b> ${data.ranking}</p>
+        </div>
+      `;
+    });
+
+    // Add click events to colleges
+    document.querySelectorAll(".college").forEach(card => {
+      card.addEventListener("click", () => {
+        const collegeName = card.getAttribute("data-name");
+        localStorage.setItem("selectedCollege", collegeName);
+        window.location.href = "college-selection.html";
+      });
+    });
+  }
+</script>
+
+</body>
+</html>

@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Student Login</title>
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    body { font-family: Arial, sans-serif; }
+    .card { max-width: 400px; margin: 50px auto; padding: 20px; border-radius: 10px; background: #f4f4ff; box-shadow: 0 5px 15px rgba(0,0,0,0.1); }
+    input { width: 100%; padding: 10px; margin: 10px 0; border-radius: 5px; border: 1px solid #ccc; }
+    button { padding: 10px 20px; background: #5a2d82; color: #fff; border: none; border-radius: 5px; cursor: pointer; }
+    button:hover { background: #7a4ebf; }
+    .message { margin: 10px 0; }
+  </style>
+</head>
+<body>
+
+<div class="card">
+  <h2>Student Login</h2>
+
+  <input type="email" id="email" placeholder="Email">
+  <input type="password" id="password" placeholder="Password">
+  <button id="loginBtn">Login</button>
+  <p class="message" id="message"></p>
+  <p>Don't have an account? <a href="signup.html">Sign Up</a></p>
+  <p>Are you an admin? <a href="admin.html">Login here</a></p>
+
+</div>
+
+<script type="module">
+  import { getAuth, signInWithEmailAndPassword } from
+    "https://www.gstatic.com/firebasejs/12.8.0/firebase-auth.js";
+  import { auth } from "./js/firebase.js";
+
+  const loginBtn = document.getElementById("loginBtn");
+  const message = document.getElementById("message");
+
+  loginBtn.addEventListener("click", async () => {
+    const email = document.getElementById("email").value;
+    const password = document.getElementById("password").value;
+
+    if (!email || !password) {
+      message.style.color = "red";
+      message.textContent = "Please enter email and password";
+      return;
+    }
+
+    try {
+      await signInWithEmailAndPassword(auth, email, password);
+
+      message.style.color = "green";
+      message.textContent = "Successfully logged in! Redirecting...";
+
+      setTimeout(() => {
+        window.location.href = "location.html"; // Redirect to location selection page
+      }, 1000);
+
+    } catch (error) {
+      message.style.color = "red";
+      message.textContent = error.message;
+    }
+  });
+</script>
+
+</body>
+</html>

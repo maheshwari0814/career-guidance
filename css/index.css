@@ -1,0 +1,137 @@
+/* ===== Global Reset ===== */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+/* ===== Landing Page Background ===== */
+.landing-body {
+  font-family: "Segoe UI", sans-serif;
+  height: 100vh;
+  background: url("https://images.unsplash.com/photo-1523050854058-8df90110c9f1")
+    no-repeat center center / cover;
+  position: relative;
+}
+
+/* ===== Overlay ===== */
+.overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.65);
+}
+
+/* ===== Main Container ===== */
+.landing-container {
+  position: relative;
+  z-index: 1;
+  height: 100vh;
+  color: white;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 20px;
+}
+
+/* ===== Title ===== */
+.landing-container h1 {
+  font-size: 3.2rem;
+  color: #ffd700;
+  margin-bottom: 15px;
+}
+
+/* ===== Description ===== */
+.landing-container p {
+  max-width: 650px;
+  font-size: 1.15rem;
+  line-height: 1.7;
+  margin-bottom: 35px;
+}
+
+/* ===== Buttons ===== */
+.landing-buttons {
+  display: flex;
+  gap: 25px;
+  flex-wrap: wrap;
+}
+
+.btn {
+  padding: 14px 32px;
+  border-radius: 30px;
+  font-size: 1rem;
+  font-weight: bold;
+  text-decoration: none;
+  transition: all 0.3s ease;
+  box-shadow: 0 10px 20px rgba(0,0,0,0.3);
+}
+
+/* Primary Button */
+.btn.primary {
+  background: #6a0dad;
+  color: white;
+}
+
+.btn.primary:hover {
+  background: #4b087a;
+  transform: translateY(-4px) scale(1.03);
+}
+
+/* Secondary Button */
+.btn.secondary {
+  background: white;
+  color: #6a0dad;
+}
+
+.btn.secondary:hover {
+  background: #e6e6e6;
+  transform: translateY(-4px) scale(1.03);
+}
+
+/* ===== Animations ===== */
+
+@keyframes fadeDown {
+  from {
+    opacity: 0;
+    transform: translateY(-40px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes fadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(40px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.fade-down {
+  animation: fadeDown 1s ease forwards;
+}
+
+.fade-up {
+  animation: fadeUp 1.2s ease forwards;
+}
+
+.delay {
+  animation-delay: 0.6s;
+}
+
+/* ===== Mobile Responsive ===== */
+@media (max-width: 600px) {
+  .landing-container h1 {
+    font-size: 2.2rem;
+  }
+
+  .landing-container p {
+    font-size: 1rem;
+  }
+}

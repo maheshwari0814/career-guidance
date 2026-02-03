@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Select Location</title>
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    .btn-group {
+      display: flex;
+      gap: 20px;
+      margin-top: 30px;
+    }
+  </style>
+</head>
+<body>
+
+<div class="card">
+  <h2>Select Study Location</h2>
+
+  <div class="btn-group">
+    <button onclick="selectLocation('India')">🇮🇳 INDIA</button>
+    <button onclick="selectLocation('Abroad')">🌍 ABROAD</button>
+  </div>
+</div>
+
+<script>
+  function selectLocation(location) {
+    localStorage.setItem("selectedLocation", location);
+    window.location.href = "college-list.html";
+  }
+</script>
+
+</body>
+</html>

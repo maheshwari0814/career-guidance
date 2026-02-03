@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>College Selection</title>
+  <link rel="stylesheet" href="css/style.css">
+
+  <style>
+    .info p {
+      margin: 8px 0;
+    }
+  </style>
+</head>
+<body>
+
+<div class="card">
+  <h2>Selected College</h2>
+
+  <div class="info" id="collegeDetails"></div>
+
+  <button id="proceedBtn">Proceed to Registration</button>
+</div>
+
+<script type="module">
+  import { collection, getDocs, query, where } from
+    "https://www.gstatic.com/firebasejs/12.8.0/firebase-firestore.js";
+
+  import { db } from "./js/firebase.js";
+
+  const collegeName = localStorage.getItem("selectedCollege");
+  const collegeDetails = document.getElementById("collegeDetails");
+  const proceedBtn = document.getElementById("proceedBtn");
+
+  if (!collegeName) {
+    collegeDetails.innerHTML = "<p>No college selected.</p>";
+    proceedBtn.style.display = "none";
+  } else {
+    loadCollege();
+  }
+
+  async function loadCollege() {
+    const q = query(
+      collection(db, "colleges"),
+      where("name", "==", collegeName)
+    );
+
+    const snapshot = await getDocs(q);
+
+    snapshot.forEach(doc => {
+      const data = doc.data();
+
+      collegeDetails.innerHTML = `
+        <p><b>Name:</b> ${data.name}</p>
+        <p><b>Location:</b> ${data.location}</p>
+        <p><b>Fees:</b> ${data.fees}</p>
+        <p><b>Ranking:</b> ${data.ranking}</p>
+        <p><b>Eligibility:</b> ${data.eligibility}</p>
+      `;
+    });
+  }
+
+  proceedBtn.addEventListener("click", () => {
+    window.location.href = "college-registration.html";
+  });
+</script>
+
+</body>
+</html>

@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Student Sign Up</title>
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    body { font-family: Arial, sans-serif; }
+    .card { max-width: 400px; margin: 50px auto; padding: 20px; border-radius: 10px; background: #f4f4ff; box-shadow: 0 5px 15px rgba(0,0,0,0.1); }
+    input { width: 100%; padding: 10px; margin: 10px 0; border-radius: 5px; border: 1px solid #ccc; }
+    button { padding: 10px 20px; background: #5a2d82; color: #fff; border: none; border-radius: 5px; cursor: pointer; }
+    button:hover { background: #7a4ebf; }
+    .message { margin: 10px 0; }
+  </style>
+</head>
+<body>
+
+<div class="card">
+  <h2>Student Sign Up</h2>
+
+  <input type="text" id="name" placeholder="Full Name">
+  <input type="email" id="email" placeholder="Email">
+  <input type="password" id="password" placeholder="Password">
+  <button id="signupBtn">Sign Up</button>
+  <p class="message" id="message"></p>
+  <p>Already have an account? <a href="login.html">Login here</a></p>
+</div>
+
+<script type="module">
+  import { getAuth, createUserWithEmailAndPassword, updateProfile } from
+    "https://www.gstatic.com/firebasejs/12.8.0/firebase-auth.js";
+  import { auth } from "./js/firebase.js";
+
+  const signupBtn = document.getElementById("signupBtn");
+  const message = document.getElementById("message");
+
+  signupBtn.addEventListener("click", async () => {
+    const name = document.getElementById("name").value;
+    const email = document.getElementById("email").value;
+    const password = document.getElementById("password").value;
+
+    if (!name || !email || !password) {
+      message.style.color = "red";
+      message.textContent = "Please fill all fields";
+      return;
+    }
+
+    try {
+      const userCredential = await createUserWithEmailAndPassword(auth, email, password);
+      await updateProfile(userCredential.user, { displayName: name });
+
+      message.style.color = "green";
+      message.textContent = "Successfully signed up! Redirecting to login...";
+
+      setTimeout(() => {
+        window.location.href = "login.html";
+      }, 1500);
+
+    } catch (error) {
+      message.style.color = "red";
+      message.textContent = error.message;
+    }
+  });
+</script>
+
+</body>
+</html>

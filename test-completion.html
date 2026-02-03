@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Test Completion</title>
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    body { font-family: Arial, sans-serif; }
+    .card { max-width: 500px; margin: 50px auto; padding: 20px; border-radius: 10px; background: #f4f4ff; box-shadow: 0 5px 15px rgba(0,0,0,0.1); text-align: center; }
+    button { padding: 10px 20px; background: #5a2d82; color: #fff; border: none; border-radius: 5px; cursor: pointer; margin: 10px; }
+    button:hover { background: #7a4ebf; }
+    .score { font-size: 1.2rem; margin: 15px 0; font-weight: bold; }
+  </style>
+</head>
+<body>
+
+<div class="card">
+  <h2>🎉 Test Completed!</h2>
+  <p class="score" id="scoreText"></p>
+  <button id="dashboardBtn">Back to Dashboard</button>
+  <button id="logoutBtn">Logout</button>
+</div>
+
+<script type="module">
+  import { auth } from "./js/firebase.js";
+  import { getDocs, collection, query, where, orderBy, limit } from "https://www.gstatic.com/firebasejs/12.8.0/firebase-firestore.js";
+  import { db } from "./js/firebase.js";
+
+  const scoreText = document.getElementById("scoreText");
+  const dashboardBtn = document.getElementById("dashboardBtn");
+  const logoutBtn = document.getElementById("logoutBtn");
+
+  const user = auth.currentUser;
+
+  if (!user) {
+    scoreText.textContent = "Error: User not logged in";
+  } else {
+    // Get latest score for current user
+    (async () => {
+      const q = query(
+        collection(db, "aptitudeResults"),
+        where("uid", "==", user.uid),
+        orderBy("timestamp", "desc"),
+        limit(1)
+      );
+
+      const snapshot = await getDocs(q);
+
+      if (snapshot.empty) {
+        scoreText.textContent = "No test results found.";
+      } else {
+        snapshot.forEach(doc => {
+          const data = doc.data();
+          scoreText.textContent = `Hello ${user.displayName}, you scored ${data.score} / ${data.total}`;
+        });
+      }
+    })();
+  }
+
+  dashboardBtn.addEventListener("click", () => {
+    window.location.href = "college-list.html"; // Or your main dashboard page
+  });
+
+  logoutBtn.addEventListener("click", async () => {
+    try {
+      await auth.signOut();
+      window.location.href = "login.html";
+    } catch (error) {
+      alert("Error logging out: " + error.message);
+    }
+  });
+</script>
+
+</body>
+</html>
